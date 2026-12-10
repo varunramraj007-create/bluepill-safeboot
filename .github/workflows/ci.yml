@@ -1,0 +1,32 @@
+# On every push: build everything on a fresh Ubuntu and run every test.
+# No secrets are used or needed.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    name: Linux tools + bootloader logic tests (no hardware)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C linux WERROR=1 all
+      - run: make -C linux test
+
+  firmware:
+    name: Cross-compile bootloader + apps for both slots
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+      - run: make -C firmware WERROR=1 all
+      - run: make -C firmware test
+      - run: make -C firmware size
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware/build/bootloader.bin
+            firmware/build/*.sbi

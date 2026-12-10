@@ -1,0 +1,8 @@
+# Gives the FTDI adapter a fixed name, /dev/bluepill, so you don't have to
+# guess between ttyUSB0 / ttyUSB1. Then:  export SBFLASH_PORT=/dev/bluepill
+#
+# 0403:6001 = FTDI FT232R. Check yours with:  lsusb
+# If you have more than one FTDI adapter, add ATTRS{serial}=="..." (find it
+# with: udevadm info -a -n /dev/ttyUSB0 | grep serial).
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", \
+    SYMLINK+="bluepill", GROUP="dialout", MODE="0660"
